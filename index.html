@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guild Invite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #f8d47a;
+    --gold-deep: #c8912b;
+    --bronze: #6e4a16;
+    --sky: #5fc8e8;
+    --ink: #07111d;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center;
+    font-family: "Cinzel", Georgia, "Times New Roman", serif;
+    color: #f3e6c4;
+    background:
+      radial-gradient(ellipse at 50% 120%, rgba(248, 180, 70, .22), transparent 55%),
+      radial-gradient(ellipse at 50% -10%, rgba(95, 200, 232, .35), transparent 60%),
+      linear-gradient(180deg, #0d2a44 0%, #0a1b2e 45%, var(--ink) 100%);
+    overflow: hidden;
+  }
+
+  /* windswept streaks drifting across the sky */
+  .wind { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .wind span {
+    position: absolute; height: 2px; width: 40vw; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(160, 230, 255, .35), transparent);
+    animation: drift linear infinite;
+  }
+  .wind span:nth-child(1) { top: 18%; animation-duration: 9s; }
+  .wind span:nth-child(2) { top: 34%; animation-duration: 13s; animation-delay: -4s; width: 28vw; }
+  .wind span:nth-child(3) { top: 66%; animation-duration: 11s; animation-delay: -7s; }
+  .wind span:nth-child(4) { top: 82%; animation-duration: 15s; animation-delay: -2s; width: 22vw; }
+  @keyframes drift { from { transform: translateX(-50vw); } to { transform: translateX(150vw); } }
+
+  main { position: relative; text-align: center; padding: 24px; }
+
+  h1 {
+    margin: 0 0 6px; font-weight: 800; font-size: clamp(26px, 6vw, 40px);
+    letter-spacing: 3px; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff3c4, var(--gold) 45%, var(--gold-deep));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #000) drop-shadow(0 0 18px rgba(248, 212, 122, .25));
+  }
+  .rule {
+    width: 220px; height: 10px; margin: 0 auto 34px;
+    background:
+      radial-gradient(circle, var(--sky) 0 3px, transparent 4px) center/10px 10px no-repeat,
+      linear-gradient(90deg, transparent, var(--gold-deep), transparent) center/100% 1px no-repeat;
+  }
+
+  /* The one button */
+  #go {
+    position: relative; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: clamp(20px, 5vw, 28px);
+    letter-spacing: 2px; text-transform: uppercase; color: #2a1704;
+    padding: 26px 56px; border-radius: 14px;
+    background: linear-gradient(180deg, #fff0b8 0%, var(--gold) 30%, var(--gold-deep) 75%, #8f5e14 100%);
+    border: 3px solid var(--bronze);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, .6),
+      inset 0 -4px 0 rgba(0, 0, 0, .25),
+      0 0 0 3px #1a2c3d,
+      0 0 0 5px var(--gold-deep),
+      0 0 40px rgba(95, 200, 232, .35),
+      0 12px 30px rgba(0, 0, 0, .6);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+    transition: transform .1s, filter .2s, box-shadow .2s;
+  }
+  #go:hover {
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, .6),
+      inset 0 -4px 0 rgba(0, 0, 0, .25),
+      0 0 0 3px #1a2c3d,
+      0 0 0 5px var(--gold),
+      0 0 60px rgba(95, 200, 232, .6),
+      0 12px 30px rgba(0, 0, 0, .6);
+  }
+  #go:active { transform: translateY(2px) scale(.98); }
+  #go:focus-visible { outline: 2px solid var(--sky); outline-offset: 10px; }
+  #go.flash { animation: flash .6s ease-out; }
+  @keyframes flash {
+    0% { box-shadow: 0 0 0 3px #1a2c3d, 0 0 0 5px var(--gold), 0 0 0 0 rgba(95, 200, 232, .9); }
+    100% { box-shadow: 0 0 0 3px #1a2c3d, 0 0 0 5px var(--gold), 0 0 0 40px rgba(95, 200, 232, 0); }
+  }
+
+  .status {
+    min-height: 64px; margin-top: 30px;
+    font-family: Georgia, serif; font-size: 15px; color: #b9c9d6;
+  }
+  .status code {
+    display: inline-block; margin-top: 8px; padding: 8px 14px;
+    font: 600 17px/1.2 ui-monospace, Consolas, monospace; color: #ffd100; /* WoW guild-chat green would be #40ff40; gold reads better */
+    background: rgba(0, 0, 0, .55); border: 1px solid #2d4a63; border-radius: 6px;
+    word-break: break-all;
+  }
+  .status.err { color: #ff8a7a; }
+
+  /* only appears if the browser refuses clipboard reading */
+  .fallback { display: none; margin-top: 18px; }
+  .fallback.show { display: block; }
+  .fallback input {
+    width: min(320px, 90vw); padding: 12px 14px; font: 16px Georgia, serif;
+    color: #f3e6c4; background: rgba(0, 0, 0, .5);
+    border: 1px solid var(--gold-deep); border-radius: 8px; text-align: center;
+  }
+  .fallback input::placeholder { color: #7f8d99; }
+</style>
+</head>
+<body>
+<div class="wind"><span></span><span></span><span></span><span></span></div>
+
+<main>
+  <h1>Guild Invite</h1>
+  <div class="rule"></div>
+
+  <button id="go" type="button">⚔ Invite ⚔</button>
+
+  <div class="fallback" id="fallback">
+    <input id="manual" type="text" placeholder="Press Ctrl+V to paste the name" autocomplete="off" />
+  </div>
+
+  <div class="status" id="status">Copy a name in game, then click.</div>
+</main>
+
+<script>
+  const btn = document.getElementById('go');
+  const statusEl = document.getElementById('status');
+  const fallbackEl = document.getElementById('fallback');
+  const manualEl = document.getElementById('manual');
+
+  // Use the first line, drop an existing /ginvite, keep every word (e.g. "First Last"), collapse extra spaces.
+  function cleanName(raw) {
+    let s = ((raw || '').trim().split(/\r?\n/)[0] || '').trim();
+    s = s.replace(/^\/(ginvite|ginv|guildinvite)\s+/i, '');
+    return s.replace(/[\[\]<>"']/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function esc(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function setStatus(html, isErr) {
+    statusEl.className = 'status' + (isErr ? ' err' : '');
+    statusEl.innerHTML = html;
+  }
+
+  async function writeClipboard(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+
+  async function convert(raw) {
+    const name = cleanName(raw);
+    if (!name) { setStatus('Nothing copied — copy a player name first.', true); return; }
+    const cmd = '/ginvite ' + name;
+    if (await writeClipboard(cmd)) {
+      fallbackEl.classList.remove('show');
+      btn.classList.remove('flash'); void btn.offsetWidth; btn.classList.add('flash');
+      setStatus('Ready to paste in chat<br><code>' + esc(cmd) + '</code>');
+    } else {
+      setStatus('Couldn\'t copy. Select this manually:<br><code>' + esc(cmd) + '</code>', true);
+    }
+  }
+
+  async function run() {
+    try {
+      if (!navigator.clipboard?.readText) throw 0;
+      await convert(await navigator.clipboard.readText());
+    } catch {
+      fallbackEl.classList.add('show');
+      manualEl.value = ''; manualEl.focus();
+      setStatus('Your browser blocked clipboard access — paste the name above.');
+    }
+  }
+
+  btn.addEventListener('click', run);
+  manualEl.addEventListener('paste', e => {
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text');
+    manualEl.value = t; convert(t);
+  });
+  manualEl.addEventListener('keydown', e => { if (e.key === 'Enter') convert(manualEl.value); });
+  document.addEventListener('keydown', e => {
+    if (e.target === manualEl || e.target === btn) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); }
+  });
+</script>
+</body>
+</html>
